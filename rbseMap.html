@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a4d8f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+  <title>राजस्थान नक्शा व गाँव मैप — VidyaTrack Web</title>
+</head>
+<body>
+  <main class="page-container">
+    <section class="card">
+      <div class="card-title">
+        <span>🗺️ राजस्थान 4-स्तरीय नक्शा — राज्य → जिला → उपखंड → गाँव व विद्यालय</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <a href="./exams.html?tab=board" class="btn btn-soft btn-sm">← परीक्षा व बोर्ड</a>
+          <a id="boardDirectLink" href="#" target="_blank" rel="noopener" class="btn btn-accent btn-sm">RBSE वेब ↗</a>
+        </div>
+      </div>
+      <div id="rbseMapHost" class="loader-wrap">राजस्थान का नक्शा लोड हो रहा है...</div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      requireWebAuth,
+      initAppShell,
+      BOARD_RESULTS_URL
+    } from "./assets/vidyatrack-core.js";
+    import { mountInteractiveBoardMap } from "./assets/rbse-map-module.js";
+
+    const session = await requireWebAuth(["STANDARD_USER", "TEACHER", "PARENTS"]);
+    if (session) {
+      document.getElementById("boardDirectLink").href = BOARD_RESULTS_URL;
+      let mapController = null;
+
+      initAppShell(session, "rbseMap", "राजस्थान नक्शा व गाँव मैप", async () => {
+        if (mapController) await mapController.reload();
+      });
+
+      mapController = await mountInteractiveBoardMap(document.getElementById("rbseMapHost"), session);
+    }
+  </script>
+</body>
+</html>
